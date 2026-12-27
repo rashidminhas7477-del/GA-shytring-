@@ -1,0 +1,310 @@
+import { AppDatabase, ShutteringItem } from '../types';
+import { addDaysISO, getTodayISO } from '../utils/calculations';
+
+const NOW = () => new Date().toISOString();
+
+export const DEFAULT_ITEMS: ShutteringItem[] = [
+  {
+    id: 'item_krahi',
+    name: 'Krahi',
+    nameUr: 'کڑاہی',
+    totalStock: 0,
+    defaultRatePerDay: 5,
+    unit: 'pcs',
+    unitUr: 'عدد',
+    notes: 'Standard steel shuttering krahi',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'item_daggy',
+    name: 'Daggy',
+    nameUr: 'ڈگی',
+    totalStock: 0,
+    defaultRatePerDay: 4,
+    unit: 'pcs',
+    unitUr: 'عدد',
+    notes: 'Heavy duty daggy support',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'item_stooon',
+    name: 'Stooon',
+    nameUr: 'ستون',
+    totalStock: 0,
+    defaultRatePerDay: 6,
+    unit: 'pcs',
+    unitUr: 'عدد',
+    notes: 'Adjustable vertical stooon / prop',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'item_farma_9_12',
+    name: 'Farma 9/12',
+    nameUr: 'فرما 9/12',
+    totalStock: 0,
+    defaultRatePerDay: 15,
+    unit: 'pcs',
+    unitUr: 'عدد',
+    notes: '9×12 column / pillar formwork box',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'item_farma_12_12',
+    name: 'Farma 12/12',
+    nameUr: 'فرما 12/12',
+    totalStock: 0,
+    defaultRatePerDay: 18,
+    unit: 'pcs',
+    unitUr: 'عدد',
+    notes: '12×12 column / pillar formwork box',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'item_put_gool_farma',
+    name: 'Put Gool Farma',
+    nameUr: 'پٹ گول فرما',
+    totalStock: 0,
+    defaultRatePerDay: 20,
+    unit: 'pcs',
+    unitUr: 'عدد',
+    notes: 'Round pillar gool farma formwork',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'item_bance',
+    name: 'Bance',
+    nameUr: 'بانس',
+    totalStock: 0,
+    defaultRatePerDay: 3,
+    unit: 'pcs',
+    unitUr: 'عدد',
+    notes: 'Construction bamboo scaffolding poles',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'item_kabla',
+    name: 'Kabla',
+    nameUr: 'کابلا',
+    totalStock: 0,
+    defaultRatePerDay: 2,
+    unit: 'pcs',
+    unitUr: 'عدد',
+    notes: 'Steel tie bolt / clamp kabla',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  },
+];
+
+export function createInitialDatabase(): AppDatabase {
+  return {
+    version: 1,
+    items: DEFAULT_ITEMS.map((i) => ({ ...i })),
+    customers: [],
+    rentals: [],
+    payments: [],
+    settings: {
+      businessName: 'Ghulam Akber Shuttering Management',
+      businessPhone: '',
+      businessAddress: '',
+      language: 'en',
+      pinEnabled: false,
+      pinCode: '',
+      deviceLabel: 'My Phone',
+    },
+    isSampleLoaded: false,
+    updatedAt: NOW(),
+  };
+}
+
+export function createSampleDatabase(current: AppDatabase): AppDatabase {
+  const today = getTodayISO();
+  const d10 = addDaysISO(today, -10);
+  const d6 = addDaysISO(today, -6);
+  const d4 = addDaysISO(today, -4);
+  const d15 = addDaysISO(today, -15);
+  const d2 = addDaysISO(today, -2);
+  const next5 = addDaysISO(today, 5);
+  const stamp = NOW();
+
+  const stockMap: Record<string, number> = {
+    item_krahi: 450,
+    item_daggy: 320,
+    item_stooon: 280,
+    item_farma_9_12: 65,
+    item_farma_12_12: 50,
+    item_put_gool_farma: 35,
+    item_bance: 600,
+    item_kabla: 500,
+  };
+
+  return {
+    ...current,
+    isSampleLoaded: true,
+    items: current.items.map((it) => ({
+      ...it,
+      totalStock: stockMap[it.id] ?? 100,
+      updatedAt: stamp,
+    })),
+    customers: [
+      {
+        id: 'cust_sample_1',
+        name: 'Muhammad Aslam Contractors',
+        mobile: '0300-4521890',
+        address: 'Model Town Link Road, Lahore',
+        notes: 'Regular commercial site contractor',
+        customRates: {
+          item_krahi: 5,
+          item_farma_9_12: 14,
+        },
+        createdAt: `${d15}T09:00:00.000Z`,
+        updatedAt: stamp,
+      },
+      {
+        id: 'cust_sample_2',
+        name: 'Haji Tariq Builders',
+        mobile: '0321-7783412',
+        address: 'Satellite Town Block C, Rawalpindi',
+        notes: 'Pays via bank transfer',
+        customRates: {
+          item_krahi: 6,
+          item_stooon: 5,
+        },
+        createdAt: `${d10}T10:30:00.000Z`,
+        updatedAt: stamp,
+      },
+      {
+        id: 'cust_sample_3',
+        name: 'Bilal Ahmed (Plaza Site)',
+        mobile: '0333-9081124',
+        address: 'Gulberg III Main Boulevard, Lahore',
+        notes: '3-storey plaza slab work',
+        customRates: {
+          item_farma_12_12: 20,
+        },
+        createdAt: `${d6}T08:15:00.000Z`,
+        updatedAt: stamp,
+      },
+    ],
+    rentals: [
+      {
+        id: 'rent_sample_1',
+        customerId: 'cust_sample_1',
+        itemId: 'item_krahi',
+        quantity: 100,
+        ratePerDay: 5,
+        issueDate: d10,
+        expectedReturnDate: today,
+        returns: [],
+        note: 'Ground floor slab shuttering',
+        createdAt: `${d10}T09:30:00.000Z`,
+        updatedAt: stamp,
+      },
+      {
+        id: 'rent_sample_2',
+        customerId: 'cust_sample_1',
+        itemId: 'item_farma_9_12',
+        quantity: 20,
+        ratePerDay: 14,
+        issueDate: d15,
+        expectedReturnDate: d2,
+        returns: [
+          {
+            id: 'ret_sample_1',
+            quantity: 12,
+            returnDate: d6,
+            daysCharged: 9,
+            amount: 12 * 14 * 9,
+            note: 'First phase pillars stripped',
+            createdAt: `${d6}T16:00:00.000Z`,
+          },
+        ],
+        note: 'Front elevation columns',
+        createdAt: `${d15}T10:00:00.000Z`,
+        updatedAt: stamp,
+      },
+      {
+        id: 'rent_sample_3',
+        customerId: 'cust_sample_2',
+        itemId: 'item_stooon',
+        quantity: 80,
+        ratePerDay: 5,
+        issueDate: d10,
+        expectedReturnDate: next5,
+        returns: [
+          {
+            id: 'ret_sample_2',
+            quantity: 30,
+            returnDate: d4,
+            daysCharged: 6,
+            amount: 30 * 5 * 6,
+            note: 'Side wall completed',
+            createdAt: `${d4}T14:20:00.000Z`,
+          },
+        ],
+        note: 'First floor lintel support',
+        createdAt: `${d10}T11:00:00.000Z`,
+        updatedAt: stamp,
+      },
+      {
+        id: 'rent_sample_4',
+        customerId: 'cust_sample_3',
+        itemId: 'item_farma_12_12',
+        quantity: 15,
+        ratePerDay: 20,
+        issueDate: d6,
+        expectedReturnDate: d2,
+        returns: [],
+        note: 'Main basement columns (overdue)',
+        createdAt: `${d6}T09:00:00.000Z`,
+        updatedAt: stamp,
+      },
+      {
+        id: 'rent_sample_5',
+        customerId: 'cust_sample_2',
+        itemId: 'item_bance',
+        quantity: 120,
+        ratePerDay: 3,
+        issueDate: d10,
+        expectedReturnDate: d4,
+        returns: [
+          {
+            id: 'ret_sample_3',
+            quantity: 120,
+            returnDate: d4,
+            daysCharged: 6,
+            amount: 120 * 3 * 6,
+            note: 'Full return received in good condition',
+            createdAt: `${d4}T17:00:00.000Z`,
+          },
+        ],
+        note: 'Exterior scaffolding poles',
+        createdAt: `${d10}T12:00:00.000Z`,
+        updatedAt: stamp,
+      },
+    ],
+    payments: [
+      {
+        id: 'pay_sample_1',
+        customerId: 'cust_sample_1',
+        amount: 3000,
+        date: d6,
+        method: 'cash',
+        reference: 'RCP-104',
+        note: 'Advance cash received at yard',
+        createdAt: `${d6}T17:00:00.000Z`,
+        updatedAt: stamp,
+      },
+      {
+        id: 'pay_sample_2',
+        customerId: 'cust_sample_2',
+        amount: 3500,
+        date: d2,
+        method: 'bank',
+        reference: 'MEZ-8841',
+        note: 'Meezan Bank transfer',
+        createdAt: `${d2}T13:15:00.000Z`,
+        updatedAt: stamp,
+      },
+    ],
+    updatedAt: stamp,
+  };
+}
